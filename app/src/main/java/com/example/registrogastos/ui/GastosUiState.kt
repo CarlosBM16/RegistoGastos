@@ -1,6 +1,9 @@
 package com.example.registrogastos.ui
 
-data class GastosUiState(
-    val gastoTotal: Int = 0,
+import com.example.registrogastos.model.Gasto
 
+
+data class GastosUiState(
+    val gastoTotal: Double = 0.0,
+    val gastos: List<Gasto> = emptyList()
 )
