@@ -20,4 +20,14 @@ class GastosViewModel : ViewModel() {
         )
     }
 
+    fun eliminarGasto(gasto: Gasto) {
+        val listaActual = _uiState.value.gastos - gasto
+        val total = listaActual.sumOf { it.valor ?: 0.0 }
+
+        _uiState.value = _uiState.value.copy(
+            gastos = listaActual,
+            gastoTotal = total
+        )
+    }
+
 }

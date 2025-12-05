@@ -4,9 +4,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -23,6 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.registrogastos.model.Gasto
 import com.example.registrogastos.ui.theme.RegistroGastosTheme
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun GastosScreen(
@@ -32,14 +44,15 @@ fun GastosScreen(
     val gameUiState by gastosViewModel.uiState.collectAsState()
 
     Column(
-        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top = 16.dp),
+        verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-
-        ) {
             NuevoGasto(gastosViewModel)
-        }
+
+            ListaGastos(gastosViewModel)
     }
 }
 
@@ -49,7 +62,9 @@ fun NuevoGasto(
 ) {
     var valor by remember { mutableStateOf("") }
     var descripcion by remember { mutableStateOf("") }
-    Column {
+    Column (
+        modifier = Modifier.padding(10.dp)
+    ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -80,7 +95,8 @@ fun NuevoGasto(
 
                         val nuevoGasto = Gasto(
                             descripcion = descripcion,
-                            valor = cantidad
+                            valor = cantidad,
+                            fecha = System.currentTimeMillis()
                         )
 
                         viewModel.agregarGasto(nuevoGasto)
@@ -94,7 +110,74 @@ fun NuevoGasto(
             }
         }
     }
+}
 
+@Composable
+fun ListaGastos(
+    viewModel: GastosViewModel
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    LazyColumn {
+        items(uiState.gastos) { gasto ->
+            Gasto(
+                gasto = gasto,
+                onEliminar = { viewModel.eliminarGasto(gasto) }
+            )
+        }
+    }
+}
+
+@Composable
+fun Gasto (
+    gasto: Gasto,
+    onEliminar: () -> Unit
+) {
+    Card (
+        modifier = Modifier
+            .padding(8.dp),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Row (
+            modifier = Modifier
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column (
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = "${gasto.valor}€",
+                )
+                Text(
+                    text = "${gasto.descripcion}"
+                )
+
+                Text(
+                    text = "Fecha: ${formatearFecha(gasto.fecha)}",
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+            IconButton(
+                onClick = onEliminar,
+                modifier = Modifier
+                    .padding(start = 12.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Delete,
+                    contentDescription = "Eliminar gasto",
+                    tint = androidx.compose.ui.graphics.Color.Red
+                )
+            }
+        }
+    }
+}
+
+fun formatearFecha(timeStamp: Long) : String {
+    val sdf = SimpleDateFormat("dd/MM/yyy HH:mm", Locale.getDefault())
+    sdf.timeZone = java.util.TimeZone.getDefault()
+    return sdf.format(Date(timeStamp))
 }
 
 
